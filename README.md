@@ -23,6 +23,7 @@
 - [Scoring and thresholds](#scoring-and-thresholds)
 - [Install](#install)
 - [CLI usage](#cli-usage)
+- [Use in CI](#use-in-ci)
 - [Use it in Claude](#use-it-in-claude)
 - [MCP usage (for agents)](#mcp-usage-for-agents)
 - [Example output](#example-output)
@@ -189,6 +190,24 @@ See [`SCHEMA.md`](SCHEMA.md) for the frozen `--json` and MCP output schema contr
 ```yaml
 # e.g. fail a job if a dependency ships hardened artifacts
 - run: tarpit-guard ./vendor --quiet
+```
+
+## Use in CI
+
+In normal (non-JSON) mode the CLI exits `1` when at least one file is flagged and `0` when none are, so it can gate a build directly. `--quiet` only changes the output — it prints flagged files — and does not change the exit code. `--json` always exits `0`, so a JSON-mode job must parse the `flagged` count itself if it needs to fail the build.
+
+```yaml
+name: tarpit-guard
+on: [pull_request]
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pipx run tarpit-guard . --quiet
 ```
 
 ---
