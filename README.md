@@ -5,6 +5,8 @@
 [![Python](https://img.shields.io/pypi/pyversions/tarpit-guard)](https://pypi.org/project/tarpit-guard/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+**English** | [Español](README.es.md)
+
 **A pre-flight guard for AI code-analysis agents.** It scores a file or repository for signs of deliberate *anti-analysis hardening*, the obfuscation and "token-burning" tricks that tools like [BLA](https://github.com/qybaihe/bla) apply to make AI reverse-engineering expensive, and tells an agent, **before it spends a budget**, whether a target is a tarpit and what to do instead.
 
 > One ~1K-token check that prevents a 60K-token mistake.
