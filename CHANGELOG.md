@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- `tarpit-guard --version` prints the installed version and exits.
 - Claude Desktop extension: every release now attaches a one-click
   `tarpit-guard-<version>.mcpb` bundle (built by `mcpb/build.sh`).
 - Claude plugin in `plugin/`: a `tarpit-check` skill that tells Claude to
