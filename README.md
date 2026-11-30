@@ -172,6 +172,7 @@ Requires Python 3.9+.
 tarpit-guard path/to/file.js            # score a single file
 tarpit-guard path/to/repo               # scan a tree + report fingerprints
 tarpit-guard path/to/repo --quiet       # only show flagged files
+tarpit-guard path/to/repo --top 10      # only show the 10 highest-scoring files
 tarpit-guard path/to/repo --json        # machine-readable report
 tarpit-guard path/to/repo --threshold 45
 tarpit-guard --mcp                      # start the MCP server instead (needs the [mcp] extra)
@@ -196,7 +197,7 @@ See [`SCHEMA.md`](SCHEMA.md) for the frozen `--json` and MCP output schema contr
 
 ## Use in CI
 
-In normal (non-JSON) mode the CLI exits `1` when at least one file is flagged and `0` when none are, so it can gate a build directly. `--quiet` only changes the output — it prints flagged files — and does not change the exit code. `--json` always exits `0`, so a JSON-mode job must parse the `flagged` count itself if it needs to fail the build.
+In normal (non-JSON) mode the CLI exits `1` when at least one file is flagged and `0` when none are, so it can gate a build directly. `--quiet` only changes the output — it prints flagged files — and does not change the exit code. `--top N` likewise only limits how many results are printed (applied after `--quiet`); the exit code still reflects every scanned file. `--json` always exits `0`, so a JSON-mode job must parse the `flagged` count itself if it needs to fail the build.
 
 ```yaml
 name: tarpit-guard

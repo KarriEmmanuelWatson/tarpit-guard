@@ -21,6 +21,16 @@ def _iter_files(root):
                 yield os.path.join(dirpath, f)
 
 
+def _positive_int(value):
+    try:
+        n = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"must be a positive integer, got {value!r}")
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be a positive integer, got {value!r}")
+    return n
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="tarpit-guard",
@@ -32,6 +42,9 @@ def main(argv=None):
                         help="Score at/above which a file is called a tarpit.")
     parser.add_argument("--quiet", action="store_true",
                         help="Only print files at/above the threshold.")
+    parser.add_argument("--top", type=_positive_int, default=None, metavar="N",
+                        help="Only print the N highest-scoring files (text mode only; "
+                             "applied after --quiet; exit code still covers all files).")
     parser.add_argument("--mcp", action="store_true",
                         help="Start the MCP server over stdio instead of scanning "
                              "(needs the [mcp] extra).")
@@ -79,6 +92,8 @@ def main(argv=None):
         print()
 
     shown = flagged if args.quiet else results
+    if args.top is not None:
+        shown = shown[:args.top]
     if not shown:
         print("No tarpit-like files found.")
     for r in shown:
