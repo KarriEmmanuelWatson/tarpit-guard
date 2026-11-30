@@ -6,7 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-11-30
+
 ### Added
+- Spanish translation of the README (`README.es.md`).
 - Direct unit tests for the detector's `_shannon_entropy`, `_clamp` and
   `_is_garbled` helpers (#14).
 - `tarpit-guard --version` prints the installed version and exits.
@@ -64,7 +67,8 @@ First public release.
 - FastMCP server exposing `check_file`, `check_source`, and `scan_repo`.
 - Labelled evaluation corpus and the `eval_corpus.py` regression harness.
 
-[Unreleased]: https://github.com/ManiraM-1/tarpit-guard/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/ManiraM-1/tarpit-guard/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/ManiraM-1/tarpit-guard/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/ManiraM-1/tarpit-guard/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/ManiraM-1/tarpit-guard/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/ManiraM-1/tarpit-guard/releases/tag/v0.2.0

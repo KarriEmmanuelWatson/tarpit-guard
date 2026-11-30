@@ -3,7 +3,7 @@
   "manifest_version": "0.4",
   "name": "tarpit-guard",
   "display_name": "tarpit-guard",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Detects obfuscated \"tarpit\" code so Claude stops before burning tokens on it.",
   "long_description": "Some code is deliberately obfuscated to trap AI agents: it looks like normal source, but reading or tracing it burns a huge number of tokens and leads nowhere. tarpit-guard is a pre-flight check. Before Claude reads an unfamiliar file or repository, it scores the text 0-100 for deliberate anti-analysis obfuscation. If a file is flagged as hardened, Claude stops and tells you instead of spending your budget on it.\n\nIt only measures the shape of the text. It never runs, decodes or deobfuscates anything, and it never touches the network. Everything happens locally on your computer.",
   "author": {

@@ -28,7 +28,7 @@ tarpit-guard path/to/file-or-folder
 Otherwise, if `uv` is installed, run the pinned release without installing it:
 
 ```bash
-uvx tarpit-guard@0.2.2 path/to/file-or-folder
+uvx tarpit-guard@0.2.3 path/to/file-or-folder
 ```
 
 If neither is available, tell the user the check needs `tarpit-guard` and point them to the install instructions in the project README (https://github.com/ManiraM-1/tarpit-guard#install). Do not install anything without the user's agreement.

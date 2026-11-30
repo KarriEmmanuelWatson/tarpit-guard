@@ -1,7 +1,7 @@
 {
   "name": "tarpit-guard",
   "displayName": "tarpit-guard",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Detects obfuscated \"tarpit\" code so Claude stops before burning tokens on it.",
   "author": {
     "name": "Maniram",
