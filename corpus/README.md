@@ -11,6 +11,7 @@ negatives. Three buckets:
 
 ## Provenance
 
+
 | File | Source | License |
 |---|---|---|
 | clean/lodash.source.js | lodash 4.17.21 | MIT |
@@ -22,6 +23,15 @@ negatives. Three buckets:
 | minified/jquery.min.js | jQuery 3.7.1 build | MIT |
 | obfuscated/js-obfuscator_sample.js | javascript-obfuscator on sample_src.js | generated |
 | obfuscated/bla_hardened_app.js | BLA hardening of tiny_app.js | generated |
+| obfuscated/pyarmor_sample.py | PyArmor 9.3.1 (trial) on a hand-written Python sample | generated |
+| obfuscated/pyarmor_runtime_000000/__init__.py | PyArmor 9.3.1 runtime initializer | generated |
+
+
+The PyArmor sample was generated from a small, harmless Python script using
+PyArmor 9.3.1 (trial). The generated bootstrap and runtime initializer are
+included. The compiled `pyarmor_runtime.pyd` extension is intentionally
+excluded because it is a platform-specific binary and is not required for
+the source-based corpus evaluation.
 
 `detector_py_sample.py` is included on purpose: it contains the decoy-vocabulary
 word list, so it is a deliberate near-miss that must stay below threshold.

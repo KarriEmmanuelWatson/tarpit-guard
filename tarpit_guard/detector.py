@@ -5,9 +5,12 @@ import re
 FINGERPRINT_FILES = {
     ".blarc": "bla",
     "bla-harden-summary.json": "bla",
+    "pyarmor_runtime.pyd": "pyarmor",
 }
+
 FINGERPRINT_DIRS = {
     ".bla-hardened": "bla",
+    "pytransform": "pyarmor",
 }
 
 DECOY_VOCAB = [
@@ -21,6 +24,16 @@ HEX_IDENT_RE = re.compile(r"_0x[0-9a-fA-F]{3,}")
 HEX_ESCAPE_RE = re.compile(r"\\x[0-9a-fA-F]{2}")
 TRUTHY_RE = re.compile(r"!\[\]")
 
+# PyArmor-generated scripts bootstrap through a versioned runtime package.
+# Require both the runtime import and initialization call to avoid flagging
+# files that merely mention PyArmor or its runtime.
+PYARMOR_IMPORT_RE = re.compile(
+    r"(?m)^\s*from\s+pyarmor_runtime_[0-9a-fA-F]{6}\s+"
+    r"import\s+__pyarmor__\s*$"
+)
+PYARMOR_BOOTSTRAP_RE = re.compile(
+    r"(?m)^\s*__pyarmor__\(\s*__name__\s*,\s*__file__\s*,\s*b['\"]"
+)
 
 def _shannon_entropy(s):
     if not s:
@@ -48,17 +61,34 @@ def _is_garbled(ident):
 
 def repo_fingerprints(root):
     hits = []
+
     for dirpath, dirnames, filenames in os.walk(root):
         for d in dirnames:
             if d in FINGERPRINT_DIRS:
-                hits.append({"kind": "dir", "name": d,
-                             "tool": FINGERPRINT_DIRS[d],
-                             "path": os.path.join(dirpath, d)})
+                tool = FINGERPRINT_DIRS[d]
+            elif re.fullmatch(r"pyarmor_runtime_[0-9a-fA-F]{6}", d):
+                # Match versioned PyArmor runtime directories without
+                # depending on a particular generated suffix.
+                tool = "pyarmor"
+            else:
+                continue
+
+            hits.append({
+                "kind": "dir",
+                "name": d,
+                "tool": tool,
+                "path": os.path.join(dirpath, d),
+            })
+
         for f in filenames:
             if f in FINGERPRINT_FILES:
-                hits.append({"kind": "file", "name": f,
-                             "tool": FINGERPRINT_FILES[f],
-                             "path": os.path.join(dirpath, f)})
+                hits.append({
+                    "kind": "file",
+                    "name": f,
+                    "tool": FINGERPRINT_FILES[f],
+                    "path": os.path.join(dirpath, f),
+                })
+
     return hits
 
 
@@ -108,6 +138,20 @@ def analyze_text(text, path=None):
     graded = sum(signals[k] * weights[k] for k in weights) * 100.0
 
     markers = []
+
+    # A matching import and bootstrap call together identify PyArmor output.
+    # This is a high-confidence signature, so apply a categorical score floor.
+    pyarmor_bootstrap = bool(
+        PYARMOR_IMPORT_RE.search(text)
+        and PYARMOR_BOOTSTRAP_RE.search(text)
+    )
+
+    if pyarmor_bootstrap:
+        markers.append((
+            "pyarmor_bootstrap",
+            85,
+            "PyArmor runtime import and bytes-backed bootstrap initialization"
+        ))
     if hex_ident_per_kb >= 3.0:
         markers.append(("hex_identifier_array", 85,
                         "dense _0x string-array identifiers (javascript-obfuscator style)"))
@@ -143,6 +187,7 @@ def analyze_text(text, path=None):
         "unique_identifiers": len(unique),
         "garbled_identifiers": len(garbled),
         "short_identifier_ratio": round(short_ratio, 3),
+        "pyarmor_bootstrap": pyarmor_bootstrap,
         "identifier_entropy": round(_shannon_entropy("".join(sorted(unique))), 3),
     }
 

@@ -48,6 +48,7 @@ EXPECTED_EVIDENCE_KEYS = {
     "garbled_identifiers",
     "short_identifier_ratio",
     "identifier_entropy",
+    "pyarmor_bootstrap",
 }
 
 EXPECTED_CLI_REPORT_KEYS = {
@@ -78,6 +79,7 @@ class OutputSchemaContractTest(unittest.TestCase):
         self.assertTrue(all(isinstance(s, str) for s in result["fired_signals"]))
         self.assertIsInstance(result["benign_minification"], bool)
         self.assertEqual(set(result["evidence"].keys()), EXPECTED_EVIDENCE_KEYS)
+        self.assertIsInstance(result["evidence"]["pyarmor_bootstrap"], bool)
         self.assertIsInstance(result["recommended_strategy"], str)
 
     def test_analyze_text_schema_keys(self) -> None:
