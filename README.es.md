@@ -1,9 +1,17 @@
-# tarpit-guard
+<p align="center">
+  <img src="assets/logo.png" alt="tarpit-guard logo" width="120">
+</p>
 
-[![CI](https://github.com/ManiraM-1/tarpit-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/ManiraM-1/tarpit-guard/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/tarpit-guard)](https://pypi.org/project/tarpit-guard/)
-[![Python](https://img.shields.io/pypi/pyversions/tarpit-guard)](https://pypi.org/project/tarpit-guard/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<h1 align="center">tarpit-guard</h1>
+
+<p align="center"><strong>Detecta el tarpit, detente y no quemes tokens.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/ManiraM-1/tarpit-guard/actions/workflows/ci.yml"><img src="https://github.com/ManiraM-1/tarpit-guard/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pypi.org/project/tarpit-guard/"><img src="https://img.shields.io/pypi/v/tarpit-guard" alt="PyPI"></a>
+  <a href="https://pypi.org/project/tarpit-guard/"><img src="https://img.shields.io/pypi/pyversions/tarpit-guard" alt="Python"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
+</p>
 
 [English](README.md) | **Español**
 
