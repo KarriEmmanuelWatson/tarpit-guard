@@ -11,6 +11,11 @@
   <a href="https://pypi.org/project/tarpit-guard/"><img src="https://img.shields.io/pypi/v/tarpit-guard" alt="PyPI"></a>
   <a href="https://pypi.org/project/tarpit-guard/"><img src="https://img.shields.io/pypi/pyversions/tarpit-guard" alt="Python"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
+  <a href="https://mcprush.com/maniram-1/tarpit-guard-mcp"><img src="https://img.shields.io/badge/mcprush-Grade%20A-brightgreen" alt="mcprush: Grade A"></a>
+</p>
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Demo: tarpit-guard passes two normal files and flags a BLA-hardened file as a tarpit" width="720">
 </p>
 
 **English** | [Español](README.es.md)
@@ -293,6 +298,12 @@ encounter unfamiliar file
 ```
 
 The guard turns "read everything and hope" into a deliberate, budgeted decision.
+
+### Where to find it
+
+The MCP server is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ManiraM-1/tarpit-guard) (as `io.github.ManiraM-1/tarpit-guard`), on [Glama](https://glama.ai/mcp/servers?query=tarpit-guard) and on mcprush, and the package is on [PyPI](https://pypi.org/project/tarpit-guard/).
+
+[![Tarpit Guard MCP server](https://mcprush.com/badge/tarpit-guard-mcp/card.svg)](https://mcprush.com/to/tarpit-guard-mcp?ref=badge)
 
 ---
 
