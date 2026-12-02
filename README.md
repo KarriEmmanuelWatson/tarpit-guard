@@ -11,11 +11,23 @@
   <a href="https://pypi.org/project/tarpit-guard/"><img src="https://img.shields.io/pypi/v/tarpit-guard" alt="PyPI"></a>
   <a href="https://pypi.org/project/tarpit-guard/"><img src="https://img.shields.io/pypi/pyversions/tarpit-guard" alt="Python"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
-  <a href="https://mcprush.com/maniram-1/tarpit-guard-mcp"><img src="https://img.shields.io/badge/mcprush-Grade%20A-brightgreen" alt="mcprush: Grade A"></a>
 </p>
 
 <p align="center">
   <img src="assets/demo.gif" alt="Demo: tarpit-guard passes two normal files and flags a BLA-hardened file as a tarpit" width="720">
+</p>
+
+<p align="center"><strong>Find it on</strong></p>
+
+<p align="center">
+  <a href="https://mcprush.com/to/tarpit-guard-mcp?ref=badge"><img src="https://mcprush.com/badge/tarpit-guard-mcp/card.svg" alt="Tarpit Guard MCP on mcprush" height="130"></a>
+  <a href="https://glama.ai/mcp/servers/ManiraM-1/tarpit-guard"><img src="https://glama.ai/mcp/servers/ManiraM-1/tarpit-guard/badges/card.svg" alt="tarpit-guard MCP server on Glama" height="130"></a>
+</p>
+
+<p align="center">
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ManiraM-1/tarpit-guard"><img src="https://img.shields.io/badge/MCP%20Registry-listed-0A66C2?style=for-the-badge&amp;logo=modelcontextprotocol&amp;logoColor=white" alt="Official MCP Registry: listed"></a>
+  <a href="https://alternativeto.net/software/tarpit-guard/about/?utm_source=badge&amp;utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="tarpit-guard | AlternativeTo" height="28"></a>
+  <a href="https://maniram.hashnode.dev/why-i-built-tarpit-guard-spotting-ai-tarpits-before-your-agent-burns-tokens"><img src="https://img.shields.io/badge/Hashnode-why%20I%20built%20it-2962FF?style=for-the-badge&amp;logo=hashnode&amp;logoColor=white" alt="Hashnode: why I built it"></a>
 </p>
 
 **English** | [Español](README.es.md)
@@ -304,12 +316,6 @@ encounter unfamiliar file
 ```
 
 The guard turns "read everything and hope" into a deliberate, budgeted decision.
-
-### Where to find it
-
-The MCP server is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ManiraM-1/tarpit-guard) (as `io.github.ManiraM-1/tarpit-guard`), on [Glama](https://glama.ai/mcp/servers?query=tarpit-guard) and on mcprush, and the package is on [PyPI](https://pypi.org/project/tarpit-guard/).
-
-[![Tarpit Guard MCP server](https://mcprush.com/badge/tarpit-guard-mcp/card.svg)](https://mcprush.com/to/tarpit-guard-mcp?ref=badge)
 
 ---
 
