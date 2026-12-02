@@ -100,7 +100,7 @@ Detection keys on signals that benign code, even heavily minified code, essentia
 | `decoy_vocabulary_density` | 0.06 | planted jargon clusters (enclave / attestation / TPM / canary) meant to mislead a reader |
 | `garbled_identifier_ratio` | 0.04 | mangled names such as `encodeFrozenScopeV4ue7` |
 
-On top of the weighted score, five **categorical markers** apply a decisive floor, because they are signatures essentially impossible in hand-written or merely-minified code: a dense `_0x` identifier array, three or more runtime decoder loops, `Math.imul` opaque-predicate chains, or repeated `!![]` self-defending tricks. Any one present pushes the file over the line.
+On top of the weighted score, four **categorical markers** apply a decisive floor, because they are signatures essentially impossible in hand-written or merely-minified code: a dense `_0x` identifier array, three or more runtime decoder loops, `Math.imul` opaque-predicate chains, or repeated `!![]` self-defending tricks. Any one present pushes the file over the line.
 
 
 PyArmor adds another categorical marker: `pyarmor_bootstrap`. It requires both a versioned `pyarmor_runtime_*` import of `__pyarmor__` and the corresponding bytes-backed `__pyarmor__` initialization call. This combination identifies the generated bootstrap structure rather than relying on a textual mention of PyArmor.
@@ -120,7 +120,7 @@ Some artifacts are near-certain evidence of deliberate hardening on their own, i
 | `.bla-hardened/` directory | BLA |
 | `.blarc` | BLA |
 | `bla-harden-summary.json` | BLA |
-|| `pyarmor_runtime_[0-9a-fA-F]{6}/` directory | PyArmor |
+| `pyarmor_runtime_[0-9a-fA-F]{6}/` directory | PyArmor |
 | `pyarmor_runtime.pyd` | PyArmor |
 | `pytransform/` directory (legacy runtime) | PyArmor |
 

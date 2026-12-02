@@ -119,6 +119,9 @@ Algunos artefactos son, por sí solos, una evidencia casi segura de endurecimien
 | directorio `.bla-hardened/` | BLA |
 | `.blarc` | BLA |
 | `bla-harden-summary.json` | BLA |
+| Directorio `pyarmor_runtime_[0-9a-fA-F]{6}/` | PyArmor |
+| `pyarmor_runtime.pyd` | PyArmor |
+| Directorio `pytransform/` (runtime heredado) | PyArmor |
 
 El mapa de huellas es una tabla simple en `detector.py` y está pensado para crecer a medida que se cataloguen más herramientas de endurecimiento.
 
@@ -354,7 +357,7 @@ Esta es una heurística v0.2, y ser honestos sobre sus límites importa más que
 - [x] Corpus de falsos positivos: muestras normales, minificadas y ofuscadas para calibrar (`corpus/`, `eval_corpus.py`).
 - [x] Detectar una segunda familia de herramientas de endurecimiento (javascript-obfuscator) además de BLA.
 - [x] Separar la ofuscación hostil de la minificación ordinaria.
-- [ ] Más huellas de herramientas (firmas de webpack/terser, PyArmor, variantes de obfuscator.io).
+- [ ] Más huellas de herramientas (firmas de webpack/terser, variantes de obfuscator.io).
 - [ ] Hacer crecer el corpus (más bundles reales, más ofuscadores) y fijar los umbrales con base en él.
 - [ ] Perfiles de señales por lenguaje (JS/TS, Python, código de enlace de WASM).
 
