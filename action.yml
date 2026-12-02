@@ -1,0 +1,69 @@
+name: Tarpit Guard
+description: Detect obfuscated and token-burning code in your repository.
+author: Maniram
+
+inputs:
+  path:
+    description: File or directory to scan.
+    required: false
+    default: "."
+
+  threshold:
+    description: Score threshold at which a file is flagged.
+    required: false
+    default: "55"
+
+  quiet:
+    description: Only print files at or above the threshold. Must be true or false.
+    required: false
+    default: "true"
+
+  version:
+    description: Exact PyPI version of tarpit-guard to install. Empty installs the latest version.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # Step 1: Set up Python 3.12.
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    # Step 2: Install the requested package version.
+    - name: Install tarpit-guard
+      shell: bash
+      env:
+        TG_VERSION: ${{ inputs.version }}
+      run: |
+        if [[ -z "$TG_VERSION" ]]; then
+          python -m pip install tarpit-guard
+        else
+          python -m pip install "tarpit-guard==$TG_VERSION"
+        fi
+
+    # Step 3: Execute the detector and preserve its exit code.
+    - name: Run tarpit-guard
+      shell: bash
+      env:
+        TG_PATH: ${{ inputs.path }}
+        TG_THRESHOLD: ${{ inputs.threshold }}
+        TG_QUIET: ${{ inputs.quiet }}
+      run: |
+        args=(--threshold "$TG_THRESHOLD")
+
+        case "$TG_QUIET" in
+          true)
+            args+=(--quiet)
+            ;;
+          false)
+            ;;
+          *)
+            echo "::error::quiet must be 'true' or 'false', got '$TG_QUIET'"
+            exit 2
+            ;;
+        esac
+
+        tarpit-guard "$TG_PATH" "${args[@]}"

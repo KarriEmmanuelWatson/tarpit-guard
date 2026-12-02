@@ -214,13 +214,19 @@ See [`SCHEMA.md`](SCHEMA.md) for the frozen `--json` and MCP output schema contr
 - run: tarpit-guard ./vendor --quiet
 ```
 
+
 ## Use in CI
 
 In normal (non-JSON) mode the CLI exits `1` when at least one file is flagged and `0` when none are, so it can gate a build directly. `--quiet` only changes the output — it prints flagged files — and does not change the exit code. `--top N` likewise only limits how many results are printed (applied after `--quiet`); the exit code still reflects every scanned file. `--json` always exits `0`, so a JSON-mode job must parse the `flagged` count itself if it needs to fail the build.
 
+### Using the CLI
+
+You can run Tarpit Guard directly in your GitHub Actions workflow using `pipx`:
+
 ```yaml
 name: tarpit-guard
 on: [pull_request]
+
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -231,6 +237,35 @@ jobs:
           python-version: "3.12"
       - run: pipx run tarpit-guard . --quiet
 ```
+
+### Use as a GitHub Action
+
+You can also use Tarpit Guard as a reusable GitHub Action. The action handles Python setup and package installation automatically:
+
+```yaml
+name: Tarpit Guard
+on: [pull_request]
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ManiraM-1/tarpit-guard@main
+        with:
+          path: .
+          threshold: "55"
+          quiet: "true"
+```
+
+The action supports the following inputs:
+
+| Input | Description | Default |
+|---|---|---|
+| `path` | File or directory to scan | `.` |
+| `threshold` | Score threshold at which a file is flagged | `55` |
+| `quiet` | Only print files at or above the threshold. Accepts `true` or `false` | `true` |
+| `version` | Exact PyPI version of `tarpit-guard` to install. Empty installs the latest version | `""` |
 
 ---
 

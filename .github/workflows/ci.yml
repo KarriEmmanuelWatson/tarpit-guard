@@ -89,3 +89,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bundle"
           unzip -q dist/*.mcpb -d "$RUNNER_TEMP/bundle"
           python mcpb/smoke_test.py "$RUNNER_TEMP/bundle" "$PWD/corpus/obfuscated/bla_hardened_app.js"
+
+  github-action:
+    name: Reusable GitHub Action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan clean corpus
+        uses: ./
+        with:
+          path: corpus/clean
+          threshold: "55"
+          quiet: "true"

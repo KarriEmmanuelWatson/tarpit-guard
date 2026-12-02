@@ -8,6 +8,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 - Detect PyArmor-protected Python files and runtime folders ([#2](https://github.com/ManiraM-1/tarpit-guard/issues/2)).
+- Add a reusable GitHub Actions composite action for scanning repositories ([#32](https://github.com/ManiraM-1/tarpit-guard/issues/32)).
 
 ## [0.2.3] - 2026-11-30
 
