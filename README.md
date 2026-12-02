@@ -107,6 +107,9 @@ Detection keys on signals that benign code, even heavily minified code, essentia
 
 On top of the weighted score, four **categorical markers** apply a decisive floor, because they are signatures essentially impossible in hand-written or merely-minified code: a dense `_0x` identifier array, three or more runtime decoder loops, `Math.imul` opaque-predicate chains, or repeated `!![]` self-defending tricks. Any one present pushes the file over the line.
 
+
+PyArmor adds another categorical marker: `pyarmor_bootstrap`. It requires both a versioned `pyarmor_runtime_*` import of `__pyarmor__` and the corresponding bytes-backed `__pyarmor__` initialization call. This combination identifies the generated bootstrap structure rather than relying on a textual mention of PyArmor.
+
 Conversely, a file **dominated by 1 to 2 character identifiers** (the minification tell, 60 to 70% in jQuery/Lodash builds versus about 10% in hostile files) with **none** of those markers is recognized as benign minification and capped low, with the strategy "read the original source or a source map, not the bundle."
 
 The `evidence` block reports the raw counts (`Math.imul`, hex identifiers, decoder pairs, decoy hits, short-identifier ratio, and so on) so a human or agent can sanity-check *why* a file scored as it did.
@@ -122,6 +125,9 @@ Some artifacts are near-certain evidence of deliberate hardening on their own, i
 | `.bla-hardened/` directory | BLA |
 | `.blarc` | BLA |
 | `bla-harden-summary.json` | BLA |
+| `pyarmor_runtime_[0-9a-fA-F]{6}/` directory | PyArmor |
+| `pyarmor_runtime.pyd` | PyArmor |
+| `pytransform/` directory (legacy runtime) | PyArmor |
 
 The fingerprint map is a plain table in `detector.py` and is meant to grow as more hardeners are catalogued.
 
@@ -364,7 +370,7 @@ This is a v0.2 heuristic, and honesty about its edges matters more than a clean 
 - [x] False-positive corpus: normal + minified + obfuscated samples to calibrate against (`corpus/`, `eval_corpus.py`).
 - [x] Detect a second hardener family (javascript-obfuscator) alongside BLA.
 - [x] Separate hostile obfuscation from ordinary minification.
-- [ ] More tool fingerprints (webpack/terser signatures, PyArmor, obfuscator.io variants).
+- [ ] More tool fingerprints (webpack/terser signatures, obfuscator.io variants).
 - [ ] Grow the corpus (more real bundles, more obfuscators) and pin thresholds against it.
 - [ ] Per-language signal profiles (JS/TS vs Python vs WASM-glue).
 

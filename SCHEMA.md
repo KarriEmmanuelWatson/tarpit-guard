@@ -62,6 +62,7 @@ Returned directly by:
 | `garbled_identifiers` | `integer` | Count of distinct mangled mixed-case identifiers ending with digits. |
 | `short_identifier_ratio` | `number` | Fraction of identifier occurrences with length `<= 2` (rounded to 3 decimals). |
 | `identifier_entropy` | `number` | Shannon entropy over sorted unique identifiers (rounded to 3 decimals). |
+| `pyarmor_bootstrap` | `boolean` | `true` when both the versioned PyArmor runtime import and bytes-backed `__pyarmor__` initialization call are detected. |
 
 ### Error response (`analyze_file` / `check_file`)
 
