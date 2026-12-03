@@ -12,6 +12,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
   `undefined` written as `!0x1` / `void 0x0`), plus a matching `evidence` field.
 - `benchmark/`: a reproducible benchmark on 92 real library files and 114
   obfuscated files from BLA, javascript-obfuscator, js-confuser and PyArmor.
+- Benchmark comparison with obfuscation-detector, shown as a chart in the README.
 
 ### Fixed
 - False alarms on ordinary libraries that use `fromCharCode`/`charCodeAt`

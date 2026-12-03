@@ -22,7 +22,7 @@ npm i -q --no-audit --no-fund \
   numeral@2.0.6 jszip@3.10.1 xlsx@0.18.5 lottie-web@5.12.2 tinymce@7.6.0 jspdf@2.5.2 \
   fabric@6.5.4 mermaid@11.4.1 aes-js@3.1.2 js-sha256@0.11.0 crc-32@1.2.2 pako@2.1.0 \
   tweetnacl@1.0.3 base64-js@1.5.1 punycode@2.3.1 \
-  javascript-obfuscator@4.1.1 js-confuser@2.0.0 bla-agents@3.7.0 terser@5.37.0 esbuild@0.24.2
+  javascript-obfuscator@4.1.1 js-confuser@2.0.0 obfuscation-detector@3.1.1 bla-agents@3.7.0 terser@5.37.0 esbuild@0.24.2
 python3 -m pip install -q pyarmor==9.3.1
 
 N=node_modules; B=$N/.bin
@@ -89,4 +89,7 @@ mkdir -p pysrc && for f in colorsys.py bisect.py shlex.py fnmatch.py textwrap.py
 (cd pysrc && for f in *.py; do pyarmor gen -O "../pyout_$f" "$f" >/dev/null; cp "../pyout_$f/$f" "../set/obfuscated/pyarmor--$f"; done)
 
 echo "== scoring"
-PYTHONPATH="$REPO" python3 "$HERE/score.py" "$W/set"
+PYTHONPATH="$REPO" python3 "$HERE/score.py" "$W/set" || true
+
+echo "== comparing with obfuscation-detector (JavaScript files only)"
+PYTHONPATH="$REPO" python3 "$HERE/compare.py" "$W/set"

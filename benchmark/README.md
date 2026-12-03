@@ -25,6 +25,32 @@ Run on 3 December 2026, default threshold 55.
 | PyArmor 9.3.1 | 5 | 5 |
 | **Total** | **137** | **137** |
 
+## Compared with another detector
+
+[obfuscation-detector](https://www.npmjs.com/package/obfuscation-detector) 3.1.1
+is a free, open-source JavaScript obfuscation detector on npm. Both tools ran on
+the same 219 JavaScript files (it does not read Python), with default settings.
+It names obfuscation types rather than giving a yes/no verdict, so any
+detection counts as "flagged".
+
+![Benchmark chart](../assets/benchmark.png)
+
+| | tarpit-guard | obfuscation-detector |
+|---|---:|---:|
+| BLA caught | 48/48 | 48/48 |
+| javascript-obfuscator caught | 48/48 | 48/48 |
+| js-confuser caught | 36/36 | 0/36 |
+| **All obfuscated caught** | **132/132** | **96/132** |
+| **Normal files wrongly flagged** | **0/87** | **47/87** |
+
+The two tools are built for different jobs. obfuscation-detector helps
+reverse engineers see *which* techniques a file uses, so reporting patterns in
+ordinary bundles is reasonable for it. tarpit-guard answers one question for
+an agent, "should I stop reading this?", so a false alarm on React or pdf.js
+is a real failure for us. js-beautify's unpacker detectors were also tried:
+they only recognise old `eval` packers and caught 0 of the 132 files, so they
+are left out of the chart.
+
 ### Before this benchmark (v0.2.3)
 
 The same files exposed two real problems in v0.2.3, which are now fixed:
@@ -90,5 +116,5 @@ Needs Node.js with npm, Python 3, and network access to npm and PyPI.
 
 It installs pinned versions of every library and obfuscator into
 `benchmark/work/` (git-ignored), builds the obfuscated files, and prints the
-tables above. js-confuser output changes from run to run, so its exact bytes
+tables above, then the comparison with obfuscation-detector. js-confuser output changes from run to run, so its exact bytes
 differ, but the results should not.

@@ -36,6 +36,8 @@
 
 > One ~1K-token check that prevents a 60K-token mistake.
 
+**Tested on 219 real files:** 132 of 132 obfuscated files caught, 0 of 87 normal libraries wrongly flagged. [See how it compares](#how-it-compares).
+
 **Contributions welcome**, especially real-world samples that widen the test corpus. See [Contributing](#contributing), or pick up a [good first issue](https://github.com/ManiraM-1/tarpit-guard/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
 ---
@@ -170,6 +172,14 @@ v0.2 results (threshold 55):
 | obfuscated | pyarmor_sample.py | 85.0 | **TARPIT** |
 
 **0 false positives, 0 false negatives.** Highest benign score 22.0, lowest hostile score 78.0, a **+56** margin. For a much larger test on real libraries, see [benchmark/](benchmark/). (For contrast, v0.1 leaned on file size and scored minified jQuery *above* a real obfuscated file. That regression is what this corpus exists to prevent.)
+
+### How it compares
+
+<p align="center">
+  <img src="assets/benchmark.png" alt="Benchmark: tarpit-guard catches 132 of 132 obfuscated files with 0 of 87 false alarms; obfuscation-detector catches 96 of 132 with 47 of 87 false alarms" width="720">
+</p>
+
+Both tools ran on the same 219 JavaScript files with default settings: 132 files made by three real obfuscators, and 87 normal files from popular npm libraries. Full method, caveats and a one-command rerun are in [benchmark/](benchmark/).
 
 ---
 
