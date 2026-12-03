@@ -11,11 +11,23 @@
   <a href="https://pypi.org/project/tarpit-guard/"><img src="https://img.shields.io/pypi/v/tarpit-guard" alt="PyPI"></a>
   <a href="https://pypi.org/project/tarpit-guard/"><img src="https://img.shields.io/pypi/pyversions/tarpit-guard" alt="Python"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
-  <a href="https://mcprush.com/maniram-1/tarpit-guard-mcp"><img src="https://img.shields.io/badge/mcprush-Grade%20A-brightgreen" alt="mcprush: Grade A"></a>
 </p>
 
 <p align="center">
   <img src="assets/demo.gif" alt="Demo: tarpit-guard deja pasar dos archivos normales y marca como tarpit un archivo endurecido con BLA" width="720">
+</p>
+
+<p align="center"><strong>Encuéntralo en</strong></p>
+
+<p align="center">
+  <a href="https://mcprush.com/to/tarpit-guard-mcp?ref=badge"><img src="https://mcprush.com/badge/tarpit-guard-mcp/card.svg" alt="Tarpit Guard MCP on mcprush" height="130"></a>
+  <a href="https://glama.ai/mcp/servers/ManiraM-1/tarpit-guard"><img src="https://glama.ai/mcp/servers/ManiraM-1/tarpit-guard/badges/card.svg" alt="tarpit-guard MCP server on Glama" height="130"></a>
+</p>
+
+<p align="center">
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ManiraM-1/tarpit-guard"><img src="https://img.shields.io/badge/MCP%20Registry-listed-0A66C2?style=for-the-badge&amp;logo=modelcontextprotocol&amp;logoColor=white" alt="Official MCP Registry: listed"></a>
+  <a href="https://alternativeto.net/software/tarpit-guard/about/?utm_source=badge&amp;utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="tarpit-guard | AlternativeTo" height="28"></a>
+  <a href="https://maniram.hashnode.dev/why-i-built-tarpit-guard-spotting-ai-tarpits-before-your-agent-burns-tokens"><img src="https://img.shields.io/badge/Hashnode-why%20I%20built%20it-2962FF?style=for-the-badge&amp;logo=hashnode&amp;logoColor=white" alt="Hashnode: why I built it"></a>
 </p>
 
 [English](README.md) | **Español**
@@ -25,6 +37,8 @@
 **Un control previo para agentes de IA que analizan código.** Le pone un puntaje a un archivo o a un repositorio según las señales de *endurecimiento contra el análisis* hecho a propósito, es decir, los trucos de ofuscación y de "quema de tokens" que herramientas como [BLA](https://github.com/qybaihe/bla) aplican para que la ingeniería inversa con IA salga cara. Y le dice al agente, **antes de que gaste su presupuesto**, si el archivo es un tarpit (una trampa hecha para gastar tokens) y qué le conviene hacer.
 
 > Una revisión de ~1K tokens que evita un error de 60K tokens.
+
+**Probado con 219 archivos reales:** detecta 132 de 132 archivos ofuscados y no marca por error ninguna de 87 bibliotecas normales. [Mira la comparación](#comparación).
 
 **Las contribuciones son bienvenidas**, en especial muestras reales que amplíen el corpus de pruebas. Consulta [Cómo contribuir](#cómo-contribuir) o toma un [good first issue](https://github.com/ManiraM-1/tarpit-guard/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
@@ -102,12 +116,12 @@ La detección se basa en señales que el código benigno, incluso el muy minific
 |---|---:|---|
 | `opaque_predicate_density` | 0.28 | cadenas de tautologías con `Math.imul` que esconden ramas reales detrás de cálculos siempre verdaderos (BLA) |
 | `hex_identifier_array` | 0.28 | arreglos densos de identificadores `_0x...` (familia javascript-obfuscator) |
-| `decoder_loops` | 0.22 | bucles con `fromCharCode` + `charCodeAt` que reconstruyen textos literales cifrados en tiempo de ejecución |
+| `decoder_loops` | 0.22 | bucles con `fromCharCode` + `charCodeAt` que reconstruyen textos literales cifrados en tiempo de ejecución (solo suma al puntaje; las bibliotecas de texto, zip y criptografía también los usan) |
 | `obfuscator_control_tricks` | 0.12 | trucos de autodefensa y de flujo de control (`!![]`, despacho con `.split('\|')`) |
 | `decoy_vocabulary_density` | 0.06 | grupos de jerga sembrada (enclave / attestation / TPM / canary) para despistar al lector |
 | `garbled_identifier_ratio` | 0.04 | nombres alterados como `encodeFrozenScopeV4ue7` |
 
-Además del puntaje ponderado, cuatro **marcadores categóricos** imponen un piso decisivo, porque son firmas prácticamente imposibles en código escrito a mano o solo minificado: un arreglo denso de identificadores `_0x`, tres o más bucles decodificadores en tiempo de ejecución, cadenas de predicados opacos con `Math.imul` o trucos de autodefensa `!![]` repetidos. Con uno solo presente, el archivo pasa la línea.
+Además del puntaje ponderado, cuatro **marcadores categóricos** imponen un piso decisivo, porque son firmas prácticamente imposibles en código escrito a mano o solo minificado: un arreglo denso de identificadores `_0x`, valores booleanos y `undefined` escritos como literales hexadecimales (`!0x1`, `void 0x0`, la marca de js-confuser), cadenas de predicados opacos con `Math.imul` o trucos de autodefensa `!![]` repetidos. Con uno solo presente, el archivo pasa la línea.
 
 En cambio, un archivo **dominado por identificadores de 1 o 2 caracteres** (la marca de la minificación: del 60 al 70 % en las versiones de jQuery y Lodash, frente a cerca del 10 % en los archivos hostiles) y **sin ninguno** de esos marcadores se reconoce como minificación benigna y su puntaje se limita a un valor bajo, con la estrategia "lee el código original o un source map, no el bundle".
 
@@ -150,10 +164,21 @@ Resultados de la v0.2 (umbral 55):
 | limpio | detector.py (contiene la lista de palabras señuelo) | 9.5 | ok |
 | minificado | jquery.min.js | 0.0 | ok |
 | minificado | lodash.min.js | 0.0 | ok |
+| minificado | pako.min.js (usa mucho `fromCharCode`) | 22.0 | ok |
 | ofuscado | bla_hardened_app.js | 78.0 | **TARPIT** |
+| ofuscado | js-confuser_sample.js | 78.0 | **TARPIT** |
 | ofuscado | js-obfuscator_sample.js | 85.0 | **TARPIT** |
+| ofuscado | pyarmor_sample.py | 85.0 | **TARPIT** |
 
-**0 falsos positivos, 0 falsos negativos.** El puntaje benigno más alto es 9.5 y el hostil más bajo es 78.0, un margen de **+68.5**, estable con cualquier umbral entre cerca de 10 y cerca de 77. (Para comparar, la v0.1 dependía del tamaño del archivo y le daba a jQuery minificado un puntaje *mayor* que a un archivo ofuscado real. Este corpus existe para evitar que esa regresión vuelva.)
+**0 falsos positivos, 0 falsos negativos.** El puntaje benigno más alto es 22.0 y el hostil más bajo es 78.0, un margen de **+56**. Para una prueba mucho más grande con bibliotecas reales, consulta [benchmark/](benchmark/). (Para comparar, la v0.1 dependía del tamaño del archivo y le daba a jQuery minificado un puntaje *mayor* que a un archivo ofuscado real. Este corpus existe para evitar que esa regresión vuelva.)
+
+### Comparación
+
+<p align="center">
+  <img src="assets/benchmark.png" alt="Benchmark: tarpit-guard detecta 132 de 132 archivos ofuscados con 0 de 87 falsas alarmas; obfuscation-detector detecta 96 de 132 con 47 de 87 falsas alarmas" width="720">
+</p>
+
+Ambas herramientas analizaron los mismos 219 archivos JavaScript con su configuración por defecto: 132 archivos generados por tres ofuscadores reales y 87 archivos normales de bibliotecas populares de npm. El método completo, las advertencias y cómo repetirlo con un solo comando están en [benchmark/](benchmark/).
 
 ---
 
@@ -303,12 +328,6 @@ encounter unfamiliar file
 
 El filtro convierte "leer todo y cruzar los dedos" en una decisión deliberada y con presupuesto.
 
-### Dónde encontrarlo
-
-El servidor MCP aparece en el [registro oficial de MCP](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ManiraM-1/tarpit-guard) (como `io.github.ManiraM-1/tarpit-guard`), en [Glama](https://glama.ai/mcp/servers?query=tarpit-guard) y en mcprush, y el paquete está en [PyPI](https://pypi.org/project/tarpit-guard/).
-
-[![Tarpit Guard MCP server](https://mcprush.com/badge/tarpit-guard-mcp/card.svg)](https://mcprush.com/to/tarpit-guard-mcp?ref=badge)
-
 ---
 
 ## Ejemplo de salida
@@ -356,7 +375,7 @@ tarpit-guard/
 
 Esta es una heurística v0.2, y ser honestos sobre sus límites importa más que una presentación impecable:
 
-- **Corpus pequeño.** Está calibrado con dos herramientas de endurecimiento (BLA y javascript-obfuscator) contra código limpio y bundles minificados reales: nueve archivos en total. La separación es amplia y limpia, pero hace falta un corpus más grande (más ofuscadores, más bundles reales) antes de confiar en él a ciegas.
+- **Probado, pero con un conjunto finito.** El [benchmark](benchmark/) cubre 92 archivos reales de bibliotecas y 114 archivos ofuscados con cuatro herramientas (BLA, javascript-obfuscator, js-confuser, PyArmor), sin falsas alarmas ni omisiones con el umbral por defecto. Dos de las reglas se ajustaron al construir ese benchmark, así que tómalo como evidencia sólida, no como prueba. Ofuscadores que nunca ha visto todavía pueden pasar, y las nuevas falsas alarmas son bienvenidas como issues.
 - **Distinguir lo minificado de lo endurecido está cubierto, pero no resuelto.** La v0.2 deja pasar correctamente jQuery y Lodash minificados y marca los dos ofuscadores, usando el predominio de identificadores cortos más los marcadores categóricos. Un bundler exótico o un ofuscador que imite la minificación a propósito todavía podría engañarlo, y contra eso protege hacer crecer el corpus.
 - **Solo estático.** Lee el archivo como texto. No ejecuta, ni debe ejecutar, nada de lo que escanea.
 - **Los umbrales son empíricos.** 55 es el valor por defecto, con un margen estable entre cerca de 10 y cerca de 77 en el corpus actual, pero se ajustó con pruebas y no se dedujo de una fórmula. Cuenta con revisarlo según el lenguaje y el proyecto.

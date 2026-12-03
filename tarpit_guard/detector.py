@@ -23,6 +23,11 @@ IDENT_RE = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*")
 HEX_IDENT_RE = re.compile(r"_0x[0-9a-fA-F]{3,}")
 HEX_ESCAPE_RE = re.compile(r"\\x[0-9a-fA-F]{2}")
 TRUTHY_RE = re.compile(r"!\[\]")
+# Booleans and undefined written as hex literals (!0x1, !0x0, void 0x0).
+# Minifiers emit !0 / !1 / void 0 and people rarely write these by hand,
+# but obfuscators that hex-encode every number (js-confuser,
+# javascript-obfuscator) produce them throughout.
+HEX_LITERAL_TRICK_RE = re.compile(r"(?<![\w$])(?:!0x[01]|void 0x0)(?![\w$])")
 
 # PyArmor-generated scripts bootstrap through a versioned runtime package.
 # Require both the runtime import and initialization call to avoid flagging
@@ -101,6 +106,7 @@ def analyze_text(text, path=None):
     hex_ident = len(HEX_IDENT_RE.findall(text))
     hex_escape = len(HEX_ESCAPE_RE.findall(text))
     truthy = len(TRUTHY_RE.findall(text))
+    hex_literal_tricks = len(HEX_LITERAL_TRICK_RE.findall(text))
     split_pipe = text.count(".split('|')") + text.count('.split("|")')
     from_char = len(re.findall(r"fromCharCode", text))
     char_at = len(re.findall(r"charCodeAt", text))
@@ -155,9 +161,14 @@ def analyze_text(text, path=None):
     if hex_ident_per_kb >= 3.0:
         markers.append(("hex_identifier_array", 85,
                         "dense _0x string-array identifiers (javascript-obfuscator style)"))
-    if decoder_pairs >= 3:
-        markers.append(("decoder_loops", 78,
-                        "runtime string-decryption loops (fromCharCode/charCodeAt)"))
+    if hex_literal_tricks >= 3:
+        markers.append(("hex_literal_tricks", 78,
+                        "booleans/undefined written as hex literals (!0x1, void 0x0), "
+                        "obfuscator output such as js-confuser"))
+    # Decoder loops (fromCharCode/charCodeAt) are NOT a categorical marker.
+    # Ordinary libraries that handle text, fonts, PDFs, zip or crypto
+    # (KaTeX, pdf.js, pako, crypto-js, markdown-it, jszip, xlsx) use them
+    # heavily, so they only add to the weighted score.
     if imul >= 20 and imul_per_kb >= 0.5:
         markers.append(("opaque_predicate_density", 78,
                         "Math.imul opaque-predicate chains"))
@@ -182,6 +193,7 @@ def analyze_text(text, path=None):
         "hex_identifiers": hex_ident,
         "hex_escapes": hex_escape,
         "truthy_tricks": truthy,
+        "hex_literal_tricks": hex_literal_tricks,
         "decoder_pairs": decoder_pairs,
         "decoy_vocab_hits": decoy_hits,
         "unique_identifiers": len(unique),

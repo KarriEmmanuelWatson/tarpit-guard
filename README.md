@@ -11,11 +11,23 @@
   <a href="https://pypi.org/project/tarpit-guard/"><img src="https://img.shields.io/pypi/v/tarpit-guard" alt="PyPI"></a>
   <a href="https://pypi.org/project/tarpit-guard/"><img src="https://img.shields.io/pypi/pyversions/tarpit-guard" alt="Python"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
-  <a href="https://mcprush.com/maniram-1/tarpit-guard-mcp"><img src="https://img.shields.io/badge/mcprush-Grade%20A-brightgreen" alt="mcprush: Grade A"></a>
 </p>
 
 <p align="center">
   <img src="assets/demo.gif" alt="Demo: tarpit-guard passes two normal files and flags a BLA-hardened file as a tarpit" width="720">
+</p>
+
+<p align="center"><strong>Find it on</strong></p>
+
+<p align="center">
+  <a href="https://mcprush.com/to/tarpit-guard-mcp?ref=badge"><img src="https://mcprush.com/badge/tarpit-guard-mcp/card.svg" alt="Tarpit Guard MCP on mcprush" height="130"></a>
+  <a href="https://glama.ai/mcp/servers/ManiraM-1/tarpit-guard"><img src="https://glama.ai/mcp/servers/ManiraM-1/tarpit-guard/badges/card.svg" alt="tarpit-guard MCP server on Glama" height="130"></a>
+</p>
+
+<p align="center">
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ManiraM-1/tarpit-guard"><img src="https://img.shields.io/badge/MCP%20Registry-listed-0A66C2?style=for-the-badge&amp;logo=modelcontextprotocol&amp;logoColor=white" alt="Official MCP Registry: listed"></a>
+  <a href="https://alternativeto.net/software/tarpit-guard/about/?utm_source=badge&amp;utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="tarpit-guard | AlternativeTo" height="28"></a>
+  <a href="https://maniram.hashnode.dev/why-i-built-tarpit-guard-spotting-ai-tarpits-before-your-agent-burns-tokens"><img src="https://img.shields.io/badge/Hashnode-why%20I%20built%20it-2962FF?style=for-the-badge&amp;logo=hashnode&amp;logoColor=white" alt="Hashnode: why I built it"></a>
 </p>
 
 **English** | [Español](README.es.md)
@@ -23,6 +35,8 @@
 **A pre-flight guard for AI code-analysis agents.** It scores a file or repository for signs of deliberate *anti-analysis hardening*, the obfuscation and "token-burning" tricks that tools like [BLA](https://github.com/qybaihe/bla) apply to make AI reverse-engineering expensive, and tells an agent, **before it spends a budget**, whether a target is a tarpit and what to do instead.
 
 > One ~1K-token check that prevents a 60K-token mistake.
+
+**Tested on 219 real files:** 132 of 132 obfuscated files caught, 0 of 87 normal libraries wrongly flagged. [See how it compares](#how-it-compares).
 
 **Contributions welcome**, especially real-world samples that widen the test corpus. See [Contributing](#contributing), or pick up a [good first issue](https://github.com/ManiraM-1/tarpit-guard/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
@@ -100,12 +114,12 @@ Detection keys on signals that benign code, even heavily minified code, essentia
 |---|---:|---|
 | `opaque_predicate_density` | 0.28 | `Math.imul` tautology chains that guard real branches behind always-true math (BLA) |
 | `hex_identifier_array` | 0.28 | dense `_0x...` string-array identifiers (javascript-obfuscator family) |
-| `decoder_loops` | 0.22 | `fromCharCode` + `charCodeAt` loops that reconstruct encrypted string literals at runtime |
+| `decoder_loops` | 0.22 | `fromCharCode` + `charCodeAt` loops that reconstruct encrypted string literals at runtime (adds to the score only; text, zip and crypto libraries use these too) |
 | `obfuscator_control_tricks` | 0.12 | self-defending / control-flow tricks (`!![]`, `.split('\|')` dispatch) |
 | `decoy_vocabulary_density` | 0.06 | planted jargon clusters (enclave / attestation / TPM / canary) meant to mislead a reader |
 | `garbled_identifier_ratio` | 0.04 | mangled names such as `encodeFrozenScopeV4ue7` |
 
-On top of the weighted score, four **categorical markers** apply a decisive floor, because they are signatures essentially impossible in hand-written or merely-minified code: a dense `_0x` identifier array, three or more runtime decoder loops, `Math.imul` opaque-predicate chains, or repeated `!![]` self-defending tricks. Any one present pushes the file over the line.
+On top of the weighted score, four **categorical markers** apply a decisive floor, because they are signatures essentially impossible in hand-written or merely-minified code: a dense `_0x` identifier array, booleans and `undefined` written as hex literals (`!0x1`, `void 0x0`, the js-confuser tell), `Math.imul` opaque-predicate chains, or repeated `!![]` self-defending tricks. Any one present pushes the file over the line. See [benchmark/](benchmark/) for how these hold up on 92 real library files and 114 obfuscated ones.
 
 
 PyArmor adds another categorical marker: `pyarmor_bootstrap`. It requires both a versioned `pyarmor_runtime_*` import of `__pyarmor__` and the corresponding bytes-backed `__pyarmor__` initialization call. This combination identifies the generated bootstrap structure rather than relying on a textual mention of PyArmor.
@@ -151,10 +165,21 @@ v0.2 results (threshold 55):
 | clean | detector.py (contains the decoy word list) | 9.5 | ok |
 | minified | jquery.min.js | 0.0 | ok |
 | minified | lodash.min.js | 0.0 | ok |
+| minified | pako.min.js (heavy `fromCharCode` use) | 22.0 | ok |
 | obfuscated | bla_hardened_app.js | 78.0 | **TARPIT** |
+| obfuscated | js-confuser_sample.js | 78.0 | **TARPIT** |
 | obfuscated | js-obfuscator_sample.js | 85.0 | **TARPIT** |
+| obfuscated | pyarmor_sample.py | 85.0 | **TARPIT** |
 
-**0 false positives, 0 false negatives.** Highest benign score 9.5, lowest hostile score 78.0, a **+68.5** margin, stable across any threshold from about 10 to about 77. (For contrast, v0.1 leaned on file size and scored minified jQuery *above* a real obfuscated file. That regression is what this corpus exists to prevent.)
+**0 false positives, 0 false negatives.** Highest benign score 22.0, lowest hostile score 78.0, a **+56** margin. For a much larger test on real libraries, see [benchmark/](benchmark/). (For contrast, v0.1 leaned on file size and scored minified jQuery *above* a real obfuscated file. That regression is what this corpus exists to prevent.)
+
+### How it compares
+
+<p align="center">
+  <img src="assets/benchmark.png" alt="Benchmark: tarpit-guard catches 132 of 132 obfuscated files with 0 of 87 false alarms; obfuscation-detector catches 96 of 132 with 47 of 87 false alarms" width="720">
+</p>
+
+Both tools ran on the same 219 JavaScript files with default settings: 132 files made by three real obfuscators, and 87 normal files from popular npm libraries. Full method, caveats and a one-command rerun are in [benchmark/](benchmark/).
 
 ---
 
@@ -340,12 +365,6 @@ encounter unfamiliar file
 
 The guard turns "read everything and hope" into a deliberate, budgeted decision.
 
-### Where to find it
-
-The MCP server is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ManiraM-1/tarpit-guard) (as `io.github.ManiraM-1/tarpit-guard`), on [Glama](https://glama.ai/mcp/servers?query=tarpit-guard) and on mcprush, and the package is on [PyPI](https://pypi.org/project/tarpit-guard/).
-
-[![Tarpit Guard MCP server](https://mcprush.com/badge/tarpit-guard-mcp/card.svg)](https://mcprush.com/to/tarpit-guard-mcp?ref=badge)
-
 ---
 
 ## Example output
@@ -393,10 +412,10 @@ tarpit-guard/
 
 This is a v0.2 heuristic, and honesty about its edges matters more than a clean pitch:
 
-- **Small corpus.** It is calibrated on two hardeners (BLA, javascript-obfuscator) against clean source and real minified bundles, nine files in total. The separation is wide and clean, but a larger corpus (more obfuscators, more real-world bundles) is needed before leaning on it blindly.
+- **Tested, but on a finite set.** The [benchmark](benchmark/) covers 92 real library files and 114 obfuscated files from four tools (BLA, javascript-obfuscator, js-confuser, PyArmor), with no false alarms and no misses at the default threshold. Two of the rules were tuned while building that benchmark, so treat it as strong evidence rather than proof. Obfuscators it has never seen may still slip through, and new false alarms are welcome as issues.
 - **Minified vs hardened is handled, not solved.** v0.2 correctly passes minified jQuery and Lodash while flagging both obfuscators, using short-identifier dominance plus categorical markers. An exotic bundler or a deliberately minification-mimicking obfuscator could still fool it, which is what growing the corpus guards against.
 - **Static only.** It reads the file as text. It does not and should not execute anything it scans.
-- **Thresholds are empirical.** 55 is the default, with a stable margin from about 10 to about 77 on the current corpus, but it is tuned, not derived. Expect to revisit it per language and per codebase.
+- **Thresholds are empirical.** 55 is the default, with a margin from about 22 (the highest normal file, pako.min.js) to 78 (the lowest obfuscated file) on the current corpus, but it is tuned, not derived. Expect to revisit it per language and per codebase.
 
 ---
 

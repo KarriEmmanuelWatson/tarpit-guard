@@ -42,6 +42,7 @@ EXPECTED_EVIDENCE_KEYS = {
     "hex_identifiers",
     "hex_escapes",
     "truthy_tricks",
+    "hex_literal_tricks",
     "decoder_pairs",
     "decoy_vocab_hits",
     "unique_identifiers",

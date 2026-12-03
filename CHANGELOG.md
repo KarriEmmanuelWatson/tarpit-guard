@@ -9,6 +9,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Added
 - Detect PyArmor-protected Python files and runtime folders ([#2](https://github.com/ManiraM-1/tarpit-guard/issues/2)).
 - Add a reusable GitHub Actions composite action for scanning repositories ([#32](https://github.com/ManiraM-1/tarpit-guard/issues/32)).
+- Detect js-confuser output with a new `hex_literal_tricks` marker (booleans and
+  `undefined` written as `!0x1` / `void 0x0`), plus a matching `evidence` field.
+- `benchmark/`: a reproducible benchmark on 92 real library files and 114
+  obfuscated files from BLA, javascript-obfuscator, js-confuser and PyArmor.
+- Benchmark comparison with obfuscation-detector, shown as a chart in the README.
+
+### Fixed
+- False alarms on ordinary libraries that use `fromCharCode`/`charCodeAt`
+  (KaTeX, pdf.js, pako, crypto-js, jszip, xlsx, markdown-it, mermaid and others).
+  Decoder loops now add to the weighted score but no longer force a TARPIT verdict on their own.
 
 ## [0.2.3] - 2026-11-30
 
