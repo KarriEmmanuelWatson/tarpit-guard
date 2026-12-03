@@ -112,12 +112,12 @@ Detection keys on signals that benign code, even heavily minified code, essentia
 |---|---:|---|
 | `opaque_predicate_density` | 0.28 | `Math.imul` tautology chains that guard real branches behind always-true math (BLA) |
 | `hex_identifier_array` | 0.28 | dense `_0x...` string-array identifiers (javascript-obfuscator family) |
-| `decoder_loops` | 0.22 | `fromCharCode` + `charCodeAt` loops that reconstruct encrypted string literals at runtime |
+| `decoder_loops` | 0.22 | `fromCharCode` + `charCodeAt` loops that reconstruct encrypted string literals at runtime (adds to the score only; text, zip and crypto libraries use these too) |
 | `obfuscator_control_tricks` | 0.12 | self-defending / control-flow tricks (`!![]`, `.split('\|')` dispatch) |
 | `decoy_vocabulary_density` | 0.06 | planted jargon clusters (enclave / attestation / TPM / canary) meant to mislead a reader |
 | `garbled_identifier_ratio` | 0.04 | mangled names such as `encodeFrozenScopeV4ue7` |
 
-On top of the weighted score, four **categorical markers** apply a decisive floor, because they are signatures essentially impossible in hand-written or merely-minified code: a dense `_0x` identifier array, three or more runtime decoder loops, `Math.imul` opaque-predicate chains, or repeated `!![]` self-defending tricks. Any one present pushes the file over the line.
+On top of the weighted score, four **categorical markers** apply a decisive floor, because they are signatures essentially impossible in hand-written or merely-minified code: a dense `_0x` identifier array, booleans and `undefined` written as hex literals (`!0x1`, `void 0x0`, the js-confuser tell), `Math.imul` opaque-predicate chains, or repeated `!![]` self-defending tricks. Any one present pushes the file over the line. See [benchmark/](benchmark/) for how these hold up on 92 real library files and 114 obfuscated ones.
 
 
 PyArmor adds another categorical marker: `pyarmor_bootstrap`. It requires both a versioned `pyarmor_runtime_*` import of `__pyarmor__` and the corresponding bytes-backed `__pyarmor__` initialization call. This combination identifies the generated bootstrap structure rather than relying on a textual mention of PyArmor.
@@ -163,10 +163,13 @@ v0.2 results (threshold 55):
 | clean | detector.py (contains the decoy word list) | 9.5 | ok |
 | minified | jquery.min.js | 0.0 | ok |
 | minified | lodash.min.js | 0.0 | ok |
+| minified | pako.min.js (heavy `fromCharCode` use) | 22.0 | ok |
 | obfuscated | bla_hardened_app.js | 78.0 | **TARPIT** |
+| obfuscated | js-confuser_sample.js | 78.0 | **TARPIT** |
 | obfuscated | js-obfuscator_sample.js | 85.0 | **TARPIT** |
+| obfuscated | pyarmor_sample.py | 85.0 | **TARPIT** |
 
-**0 false positives, 0 false negatives.** Highest benign score 9.5, lowest hostile score 78.0, a **+68.5** margin, stable across any threshold from about 10 to about 77. (For contrast, v0.1 leaned on file size and scored minified jQuery *above* a real obfuscated file. That regression is what this corpus exists to prevent.)
+**0 false positives, 0 false negatives.** Highest benign score 22.0, lowest hostile score 78.0, a **+56** margin. For a much larger test on real libraries, see [benchmark/](benchmark/). (For contrast, v0.1 leaned on file size and scored minified jQuery *above* a real obfuscated file. That regression is what this corpus exists to prevent.)
 
 ---
 
@@ -364,10 +367,10 @@ tarpit-guard/
 
 This is a v0.2 heuristic, and honesty about its edges matters more than a clean pitch:
 
-- **Small corpus.** It is calibrated on two hardeners (BLA, javascript-obfuscator) against clean source and real minified bundles, nine files in total. The separation is wide and clean, but a larger corpus (more obfuscators, more real-world bundles) is needed before leaning on it blindly.
+- **Tested, but on a finite set.** The [benchmark](benchmark/) covers 92 real library files and 114 obfuscated files from four tools (BLA, javascript-obfuscator, js-confuser, PyArmor), with no false alarms and no misses at the default threshold. Two of the rules were tuned while building that benchmark, so treat it as strong evidence rather than proof. Obfuscators it has never seen may still slip through, and new false alarms are welcome as issues.
 - **Minified vs hardened is handled, not solved.** v0.2 correctly passes minified jQuery and Lodash while flagging both obfuscators, using short-identifier dominance plus categorical markers. An exotic bundler or a deliberately minification-mimicking obfuscator could still fool it, which is what growing the corpus guards against.
 - **Static only.** It reads the file as text. It does not and should not execute anything it scans.
-- **Thresholds are empirical.** 55 is the default, with a stable margin from about 10 to about 77 on the current corpus, but it is tuned, not derived. Expect to revisit it per language and per codebase.
+- **Thresholds are empirical.** 55 is the default, with a margin from about 22 (the highest normal file, pako.min.js) to 78 (the lowest obfuscated file) on the current corpus, but it is tuned, not derived. Expect to revisit it per language and per codebase.
 
 ---
 

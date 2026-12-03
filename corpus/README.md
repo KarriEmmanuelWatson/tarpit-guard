@@ -23,6 +23,8 @@ negatives. Three buckets:
 | minified/jquery.min.js | jQuery 3.7.1 build | MIT |
 | obfuscated/js-obfuscator_sample.js | javascript-obfuscator on sample_src.js | generated |
 | obfuscated/bla_hardened_app.js | BLA hardening of tiny_app.js | generated |
+| minified/pako.min.js | pako 2.1.0 build (uses fromCharCode/charCodeAt heavily; a former false alarm) | MIT AND Zlib |
+| obfuscated/js-confuser_sample.js | js-confuser 2.0.0 (preset low) on sample_src.js | generated |
 | obfuscated/pyarmor_sample.py | PyArmor 9.3.1 (trial) on a hand-written Python sample | generated |
 | obfuscated/pyarmor_runtime_000000/__init__.py | PyArmor 9.3.1 runtime initializer | generated |
 

@@ -56,6 +56,7 @@ Returned directly by:
 | `hex_identifiers` | `integer` | Matches of `_0x[0-9a-fA-F]{3,}`. |
 | `hex_escapes` | `integer` | Matches of `\x[0-9a-fA-F]{2}`. |
 | `truthy_tricks` | `integer` | Matches of `![]`. |
+| `hex_literal_tricks` | `integer` | Matches of `!0x0`, `!0x1` or `void 0x0` (booleans/undefined written as hex literals). |
 | `decoder_pairs` | `integer` | `min(count(fromCharCode), count(charCodeAt))`. |
 | `decoy_vocab_hits` | `integer` | Total case-insensitive matches of decoy security jargon words. |
 | `unique_identifiers` | `integer` | Count of distinct identifier tokens. |

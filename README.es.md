@@ -114,12 +114,12 @@ La detección se basa en señales que el código benigno, incluso el muy minific
 |---|---:|---|
 | `opaque_predicate_density` | 0.28 | cadenas de tautologías con `Math.imul` que esconden ramas reales detrás de cálculos siempre verdaderos (BLA) |
 | `hex_identifier_array` | 0.28 | arreglos densos de identificadores `_0x...` (familia javascript-obfuscator) |
-| `decoder_loops` | 0.22 | bucles con `fromCharCode` + `charCodeAt` que reconstruyen textos literales cifrados en tiempo de ejecución |
+| `decoder_loops` | 0.22 | bucles con `fromCharCode` + `charCodeAt` que reconstruyen textos literales cifrados en tiempo de ejecución (solo suma al puntaje; las bibliotecas de texto, zip y criptografía también los usan) |
 | `obfuscator_control_tricks` | 0.12 | trucos de autodefensa y de flujo de control (`!![]`, despacho con `.split('\|')`) |
 | `decoy_vocabulary_density` | 0.06 | grupos de jerga sembrada (enclave / attestation / TPM / canary) para despistar al lector |
 | `garbled_identifier_ratio` | 0.04 | nombres alterados como `encodeFrozenScopeV4ue7` |
 
-Además del puntaje ponderado, cuatro **marcadores categóricos** imponen un piso decisivo, porque son firmas prácticamente imposibles en código escrito a mano o solo minificado: un arreglo denso de identificadores `_0x`, tres o más bucles decodificadores en tiempo de ejecución, cadenas de predicados opacos con `Math.imul` o trucos de autodefensa `!![]` repetidos. Con uno solo presente, el archivo pasa la línea.
+Además del puntaje ponderado, cuatro **marcadores categóricos** imponen un piso decisivo, porque son firmas prácticamente imposibles en código escrito a mano o solo minificado: un arreglo denso de identificadores `_0x`, valores booleanos y `undefined` escritos como literales hexadecimales (`!0x1`, `void 0x0`, la marca de js-confuser), cadenas de predicados opacos con `Math.imul` o trucos de autodefensa `!![]` repetidos. Con uno solo presente, el archivo pasa la línea.
 
 En cambio, un archivo **dominado por identificadores de 1 o 2 caracteres** (la marca de la minificación: del 60 al 70 % en las versiones de jQuery y Lodash, frente a cerca del 10 % en los archivos hostiles) y **sin ninguno** de esos marcadores se reconoce como minificación benigna y su puntaje se limita a un valor bajo, con la estrategia "lee el código original o un source map, no el bundle".
 
@@ -162,10 +162,13 @@ Resultados de la v0.2 (umbral 55):
 | limpio | detector.py (contiene la lista de palabras señuelo) | 9.5 | ok |
 | minificado | jquery.min.js | 0.0 | ok |
 | minificado | lodash.min.js | 0.0 | ok |
+| minificado | pako.min.js (usa mucho `fromCharCode`) | 22.0 | ok |
 | ofuscado | bla_hardened_app.js | 78.0 | **TARPIT** |
+| ofuscado | js-confuser_sample.js | 78.0 | **TARPIT** |
 | ofuscado | js-obfuscator_sample.js | 85.0 | **TARPIT** |
+| ofuscado | pyarmor_sample.py | 85.0 | **TARPIT** |
 
-**0 falsos positivos, 0 falsos negativos.** El puntaje benigno más alto es 9.5 y el hostil más bajo es 78.0, un margen de **+68.5**, estable con cualquier umbral entre cerca de 10 y cerca de 77. (Para comparar, la v0.1 dependía del tamaño del archivo y le daba a jQuery minificado un puntaje *mayor* que a un archivo ofuscado real. Este corpus existe para evitar que esa regresión vuelva.)
+**0 falsos positivos, 0 falsos negativos.** El puntaje benigno más alto es 22.0 y el hostil más bajo es 78.0, un margen de **+56**. Para una prueba mucho más grande con bibliotecas reales, consulta [benchmark/](benchmark/). (Para comparar, la v0.1 dependía del tamaño del archivo y le daba a jQuery minificado un puntaje *mayor* que a un archivo ofuscado real. Este corpus existe para evitar que esa regresión vuelva.)
 
 ---
 
@@ -362,7 +365,7 @@ tarpit-guard/
 
 Esta es una heurística v0.2, y ser honestos sobre sus límites importa más que una presentación impecable:
 
-- **Corpus pequeño.** Está calibrado con dos herramientas de endurecimiento (BLA y javascript-obfuscator) contra código limpio y bundles minificados reales: nueve archivos en total. La separación es amplia y limpia, pero hace falta un corpus más grande (más ofuscadores, más bundles reales) antes de confiar en él a ciegas.
+- **Probado, pero con un conjunto finito.** El [benchmark](benchmark/) cubre 92 archivos reales de bibliotecas y 114 archivos ofuscados con cuatro herramientas (BLA, javascript-obfuscator, js-confuser, PyArmor), sin falsas alarmas ni omisiones con el umbral por defecto. Dos de las reglas se ajustaron al construir ese benchmark, así que tómalo como evidencia sólida, no como prueba. Ofuscadores que nunca ha visto todavía pueden pasar, y las nuevas falsas alarmas son bienvenidas como issues.
 - **Distinguir lo minificado de lo endurecido está cubierto, pero no resuelto.** La v0.2 deja pasar correctamente jQuery y Lodash minificados y marca los dos ofuscadores, usando el predominio de identificadores cortos más los marcadores categóricos. Un bundler exótico o un ofuscador que imite la minificación a propósito todavía podría engañarlo, y contra eso protege hacer crecer el corpus.
 - **Solo estático.** Lee el archivo como texto. No ejecuta, ni debe ejecutar, nada de lo que escanea.
 - **Los umbrales son empíricos.** 55 es el valor por defecto, con un margen estable entre cerca de 10 y cerca de 77 en el corpus actual, pero se ajustó con pruebas y no se dedujo de una fórmula. Cuenta con revisarlo según el lenguaje y el proyecto.
